@@ -153,7 +153,11 @@ class RewrittenYaml(launch.Substitution):
     def updateYamlPathVals(self, yaml, yaml_key_list, rewrite_val):
         for key in yaml_key_list:
             if key == yaml_key_list[-1]:
-                yaml[key] = rewrite_val
+                # Full-path rewrites must receive the same type conversion as
+                # leaf rewrites. Launch substitutions resolve booleans as
+                # strings ("true"/"false"), which ROS 2 rejects when a
+                # parameter was declared as bool.
+                yaml[key] = self.convert(rewrite_val)
                 break
             key = yaml_key_list.pop(0)
             yaml[key] = self.updateYamlPathVals(
